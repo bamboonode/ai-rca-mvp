@@ -1,0 +1,605 @@
+version: 1.0
+name: ai-rca-automation-blueprint
+purpose: >-
+Machine-usable implementation blueprint for an AI-agent-based root cause analysis
+workflow with strict data sanitization before any AI reasoning step.
+
+implementation:
+preferred_languages:
+- TypeScript
+- Python
+interfaces:
+- REST API
+- CLI
+configuration_formats:
+- YAML
+- JSON
+architecture_style: modular_orchestrated_workflow
+
+state_machine:
+initial_state: INCIDENT_RECEIVED
+terminal_states:
+- ROOT_CAUSE_ACCEPTED
+- FAILED
+- KNOWLEDGE_CAPTURED
+states:
+- INCIDENT_RECEIVED
+- INCIDENT_NORMALIZED
+- PLAN_CREATED
+- DATA_COLLECTED
+- DATA_SANITIZED
+- EVIDENCE_SUMMARIZED
+- ANOMALIES_IDENTIFIED
+- HYPOTHESES_GENERATED
+- HYPOTHESES_RANKED
+- VALIDATION_PLANNED
+- VALIDATION_EXECUTED
+- MEASUREMENT_COMPLETED
+- SCORE_UPDATED
+- ROOT_CAUSE_ACCEPTED
+- ROOT_CAUSE_REJECTED
+- LOOP_REFINED
+- REPORT_GENERATED
+- KNOWLEDGE_CAPTURED
+- FAILED
+- WAITING_FOR_HUMAN_APPROVAL
+
+agent_roles:
+planner_agent:
+responsibilities:
+- normalize_incident
+- create_investigation_plan
+- choose_next_best_step
+analyst_agent:
+responsibilities:
+- summarize_sanitized_evidence
+- extract_anomalies
+- correlate_cross_source_signals
+hypothesis_agent:
+responsibilities:
+- generate_hypotheses
+- define_causal_chains
+- define_expected_observations
+- define_falsifiers
+validator_agent:
+responsibilities:
+- design_validation_plans
+- interpret_validation_results
+- recommend_accept_or_refine
+reporter_agent:
+responsibilities:
+- generate_rca_report
+- generate_executive_summary
+- capture_learning_artifact
+
+modules:
+workflow_orchestrator:
+class_name: WorkflowOrchestrator
+responsibilities:
+- state_machine_execution
+- retry_and_timeout_management
+- loop_control
+- checkpoint_and_resume
+connector_layer:
+responsibilities:
+- prometheus_connector
+- elasticsearch_connector
+- database_connector
+- llm_provider_connector
+- change_execution_connector_optional
+sanitization_engine:
+responsibilities:
+- field_classification
+- masking_policy_application
+- stable_tokenization
+- sql_literal_parameterization
+- sanitization_quality_check
+ai_reasoning_layer:
+responsibilities:
+- prompt_template_management
+- model_selection
+- schema_enforced_outputs
+- agent_role_routing
+scoring_engine:
+responsibilities:
+- calculate_root_cause_score
+- evaluate_acceptance_thresholds
+- rank_hypotheses
+report_generator:
+responsibilities:
+- build_final_rca_report
+- build_learning_artifact
+audit_governance:
+responsibilities:
+- audit_log_capture
+- prompt_response_traceability
+- policy_decision_logging
+
+connectors:
+prometheus:
+required: true
+capabilities:
+- instant_query
+- range_query
+- label_filtering
+- baseline_comparison
+elasticsearch:
+required: true
+capabilities:
+- search
+- aggregation
+- field_grouping
+- time_window_comparison
+relational_database:
+required: true
+access_mode_default: read_only
+capabilities:
+- active_session_query
+- slow_query_query
+- lock_wait_query
+- execution_statistics_query
+- plan_regression_query
+llm_provider:
+required: true
+capabilities:
+- structured_json_output
+- timeout_control
+- retry_control
+- model_routing
+change_execution:
+required: false
+capabilities:
+- feature_flag_toggle
+- canary_routing
+- traffic_reduction
+- rollback
+
+sanitization_policy:
+principle: no_raw_sensitive_data_to_external_llm
+stores:
+raw_evidence_store: required
+sanitized_evidence_store: required
+field_classes:
+direct_identifiers:
+- customer_name
+- email
+- phone
+- account_id
+- member_id
+business_keys:
+- reservation_id
+- booking_id
+- order_id
+- transaction_id
+infrastructure_identifiers:
+- hostname
+- pod_name
+- ip_address
+secrets:
+- access_token
+- refresh_token
+- api_key
+- authorization
+- cookie
+unstructured_sensitive:
+- sql_literal
+- free_text_identifier
+rules:
+customer_name: redact
+email: redact
+phone: redact
+account_id: tokenize
+member_id: tokenize
+reservation_id: tokenize
+booking_id: tokenize
+order_id: tokenize
+transaction_id: tokenize
+hostname: tokenize
+pod_name: tokenize
+ip_address: generalize
+access_token: redact
+refresh_token: redact
+api_key: redact
+authorization: redact
+cookie: redact
+sql_literal: parameterize
+free_text_identifier: tokenize
+requirements:
+- preserve_relational_meaning
+- stable_alias_mapping
+- fail_if_forbidden_data_remains
+
+schemas:
+incident_contract:
+required_fields:
+- incident_id
+- service_name
+- environment
+- symptom_type
+- primary_metric
+- suspected_time_window
+- affected_scope
+- baseline_window
+- dependencies
+- investigation_status
+evidence_record:
+required_fields:
+- source_type
+- timestamp
+- source_system
+- component
+- correlation_key
+- severity
+- payload
+anomaly:
+required_fields:
+- anomaly_id
+- description
+- affected_component
+- time_range
+- evidence_sources
+- severity
+- impact
+hypothesis:
+required_fields:
+- hypothesis_id
+- title
+- description
+- causal_chain
+- impacted_components
+- expected_observations
+- falsifiers
+- required_validations
+- initial_confidence
+validation_plan:
+required_fields:
+- hypothesis_id
+- observational_checks
+- required_queries
+- falsifier_checks
+- optional_interventions
+- success_criteria
+- rollback_criteria
+- expected_information_gain
+root_cause_score:
+required_fields:
+- hypothesis_id
+- symptom_coverage
+- temporal_precedence
+- cross_source_agreement
+- falsifier_survival
+- validation_confirmation
+- residual_reduction
+- weighted_total
+- accepted
+rca_report:
+required_fields:
+- incident_summary
+- investigation_scope
+- evidence_timeline
+- accepted_root_cause
+- rejected_alternatives
+- validations_performed
+- measured_outcomes
+- mitigation_actions
+- preventive_actions
+- limitations
+
+workflow_steps:
+
+* id: step_01_incident_intake
+  state_in: INCIDENT_RECEIVED
+  state_out: INCIDENT_NORMALIZED
+  type: ai_reasoning
+  agent: planner_agent
+  input: incident_input
+  output: incident_contract
+  prompt_template: incident_normalization
+* id: step_02_plan_creation
+  state_in: INCIDENT_NORMALIZED
+  state_out: PLAN_CREATED
+  type: ai_reasoning
+  agent: planner_agent
+  input: incident_contract
+  output: investigation_plan
+  prompt_template: investigation_plan
+* id: step_03_collect_prometheus
+  state_in: PLAN_CREATED
+  state_out: DATA_COLLECTED
+  type: deterministic_tool
+  connector: prometheus
+  output: prometheus_evidence
+* id: step_04_collect_elasticsearch
+  state_in: PLAN_CREATED
+  state_out: DATA_COLLECTED
+  type: deterministic_tool
+  connector: elasticsearch
+  output: elasticsearch_evidence
+* id: step_05_collect_database
+  state_in: PLAN_CREATED
+  state_out: DATA_COLLECTED
+  type: deterministic_tool
+  connector: relational_database
+  output: database_evidence
+* id: step_06_sanitize_evidence
+  state_in: DATA_COLLECTED
+  state_out: DATA_SANITIZED
+  type: deterministic_tool
+  module: sanitization_engine
+  inputs:
+
+  * prometheus_evidence
+  * elasticsearch_evidence
+  * database_evidence
+    output: sanitized_evidence_pack
+* id: step_07_summarize_evidence
+  state_in: DATA_SANITIZED
+  state_out: EVIDENCE_SUMMARIZED
+  type: ai_reasoning
+  agent: analyst_agent
+  input: sanitized_evidence_pack
+  output: evidence_summary
+  prompt_template: evidence_summarization
+* id: step_08_extract_anomalies
+  state_in: EVIDENCE_SUMMARIZED
+  state_out: ANOMALIES_IDENTIFIED
+  type: ai_reasoning
+  agent: analyst_agent
+  input: evidence_summary
+  output: ranked_anomalies
+  prompt_template: anomaly_extraction
+* id: step_09_generate_hypotheses
+  state_in: ANOMALIES_IDENTIFIED
+  state_out: HYPOTHESES_GENERATED
+  type: ai_reasoning
+  agent: hypothesis_agent
+  input: ranked_anomalies
+  output: hypothesis_list
+  prompt_template: hypothesis_generation
+* id: step_10_rank_hypotheses
+  state_in: HYPOTHESES_GENERATED
+  state_out: HYPOTHESES_RANKED
+  type: hybrid
+  agents:
+
+  * hypothesis_agent
+  * validator_agent
+    input:
+  * hypothesis_list
+  * evidence_summary
+    output: ranked_hypothesis_list
+    prompt_template: hypothesis_ranking
+* id: step_11_plan_validation
+  state_in: HYPOTHESES_RANKED
+  state_out: VALIDATION_PLANNED
+  type: ai_reasoning
+  agent: validator_agent
+  input:
+
+  * ranked_hypothesis_list
+  * evidence_summary
+    output: validation_plan_list
+    prompt_template: validation_planning
+* id: step_12_execute_observational_validation
+  state_in: VALIDATION_PLANNED
+  state_out: VALIDATION_EXECUTED
+  type: deterministic_tool
+  module: workflow_orchestrator
+  output: validation_results
+* id: step_13_optional_intervention
+  state_in: VALIDATION_EXECUTED
+  state_out: MEASUREMENT_COMPLETED
+  type: deterministic_tool
+  connector: change_execution
+  conditional: policy_allows_intervention
+  output: intervention_and_measurement_results
+* id: step_14_interpret_results
+  state_in: MEASUREMENT_COMPLETED
+  state_out: SCORE_UPDATED
+  type: ai_reasoning
+  agent: validator_agent
+  input:
+
+  * validation_results
+  * intervention_and_measurement_results
+    output: hypothesis_updates
+    prompt_template: result_interpretation
+* id: step_15_score_candidate
+  state_in: SCORE_UPDATED
+  state_out: SCORE_UPDATED
+  type: deterministic_tool
+  module: scoring_engine
+  input: hypothesis_updates
+  output: root_cause_scorecard
+* id: step_16_accept_or_refine
+  state_in: SCORE_UPDATED
+  type: hybrid
+  outputs:
+  accepted_path: ROOT_CAUSE_ACCEPTED
+  rejected_path: LOOP_REFINED
+  decision:
+  accept_when: weighted_total_gte_threshold
+  else: refine_and_continue
+* id: step_17_generate_report
+  state_in: ROOT_CAUSE_ACCEPTED
+  state_out: REPORT_GENERATED
+  type: ai_reasoning
+  agent: reporter_agent
+  input:
+
+  * root_cause_scorecard
+  * evidence_summary
+  * validation_results
+    output: rca_report
+    prompt_template: final_report
+* id: step_18_capture_learning
+  state_in: REPORT_GENERATED
+  state_out: KNOWLEDGE_CAPTURED
+  type: ai_reasoning
+  agent: reporter_agent
+  input: rca_report
+  output: learning_artifact
+  prompt_template: learning_capture
+
+prompt_templates:
+incident_normalization: |
+You are an RCA planner.
+Convert the incident input into a structured incident contract.
+Use only the provided input.
+Mark inferred fields explicitly.
+Output JSON matching the IncidentContract schema.
+investigation_plan: |
+You are an RCA planner.
+Given the incident contract, create an investigation plan using Prometheus,
+ElasticSearch, and relational database evidence.
+Prioritize high-value evidence first.
+Output JSON matching the InvestigationPlan schema.
+evidence_summarization: |
+You are an RCA analyst.
+Summarize the sanitized evidence across metrics, logs, and database outputs.
+Identify timeline, anomalies, temporal ordering, blast radius, contradictions,
+and possible dependency relationships.
+Use only sanitized evidence.
+Output JSON matching the EvidenceSummary schema.
+anomaly_extraction: |
+Extract the top anomalies that require explanation.
+Group related symptoms and rank them by relevance to the main incident.
+Output JSON array matching the Anomaly schema.
+hypothesis_generation: |
+Generate 5 to 8 competing root-cause hypotheses.
+For each hypothesis include causal chain, impacted components,
+expected observations, falsifiers, required validations,
+and initial confidence.
+Use only sanitized evidence.
+Output JSON array matching the Hypothesis schema.
+hypothesis_ranking: |
+Rank the hypotheses by explanatory power, likelihood,
+validation cost, and operational risk.
+Explain the ordering.
+Output JSON array with ranking metadata.
+validation_planning: |
+For each high-priority hypothesis, create a validation plan.
+Include observational checks, queries to run, falsifier checks,
+optional interventions, success criteria, rollback criteria,
+and expected information gain.
+Output JSON array matching the ValidationPlan schema.
+result_interpretation: |
+Interpret the validation and measurement results.
+Determine whether each hypothesis was strengthened or weakened.
+Distinguish facts from inference.
+Output JSON with updated hypothesis confidence and explanation.
+final_report: |
+Write a final RCA report using sanitized evidence only.
+Include incident summary, evidence timeline, accepted root cause,
+rejected alternatives, validations performed, measured outcomes,
+mitigation actions, preventive actions, and limitations.
+Output JSON matching the RCAReport schema.
+learning_capture: |
+Convert the RCA report into a reusable learning artifact.
+Include trigger signals, key metrics, common falsifiers,
+effective validations, and mitigation references.
+Output JSON matching the LearningArtifact schema.
+
+scoring:
+acceptance_thresholds:
+symptom_coverage_min: 0.80
+cross_source_agreement_min_sources: 2
+temporal_precedence_required: true
+falsifier_survival_min: 2
+validation_confirmation_min: 0.70
+residual_reduction_min: 0.50
+weighted_total_min: 0.80
+weights:
+symptom_coverage: 0.20
+temporal_precedence: 0.20
+cross_source_agreement: 0.20
+falsifier_survival: 0.15
+validation_confirmation: 0.20
+residual_reduction: 0.05
+
+policies:
+data_egress:
+raw_sensitive_data_to_external_llm: denied
+sanitized_data_to_external_llm: allowed_if_policy_allows
+interventions:
+default_mode: require_policy_check
+allowed_in_nonprod: true
+allowed_in_prod: conditional
+force_human_review_for_high_risk: true
+models:
+allow_external_models: true
+allow_private_models: true
+require_model_allowlist: true
+
+audit:
+log_events:
+- state_transition
+- connector_request
+- connector_response_summary
+- sanitization_action
+- prompt_submission
+- model_response
+- score_update
+- intervention_proposal
+- intervention_execution
+- final_decision
+metrics:
+- workflow_duration_seconds
+- connector_latency_seconds
+- ai_latency_seconds
+- ai_token_usage_total
+- sanitization_failures_total
+- accepted_root_causes_total
+- human_override_total
+
+testing:
+unit_tests:
+- sanitization_rule_application
+- stable_token_consistency
+- evidence_normalization
+- score_calculation
+- threshold_evaluation
+- state_transition_rules
+integration_tests:
+- prometheus_connector_integration
+- elasticsearch_connector_integration
+- database_connector_integration
+- ai_schema_validation
+- audit_logging_flow
+simulation_tests:
+- known_latency_spike_incident
+- incomplete_evidence_incident
+- conflicting_evidence_incident
+- missing_data_source_incident
+- sanitization_leak_detection
+
+sample_artifacts:
+incident_contract_example:
+incident_id: INC-001
+service_name: AMS
+environment: production
+symptom_type: latency_spike
+primary_metric: http_p95_latency_ms
+suspected_time_window:
+start: 2026-03-22T16:52:00+08:00
+end: 2026-03-22T17:08:00+08:00
+affected_scope:
+- reservation_api
+baseline_window:
+duration_minutes: 30
+dependencies:
+- postgres
+- redis
+- downstream_service_d1
+investigation_status: normalized
+root_cause_score_example:
+hypothesis_id: H2
+symptom_coverage: 0.88
+temporal_precedence: 0.90
+cross_source_agreement: 0.85
+falsifier_survival: 0.80
+validation_confirmation: 0.78
+residual_reduction: 0.71
+weighted_total: 0.83
+accepted: true
+

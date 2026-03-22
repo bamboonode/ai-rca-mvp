@@ -1,0 +1,45 @@
+"""Workflow state and transition schemas."""
+
+from __future__ import annotations
+
+from enum import Enum
+from typing import List
+
+from pydantic import Field
+
+from ai_rca_mvp.models.common import ModelBase
+
+
+class WorkflowState(str, Enum):
+    """Workflow states aligned to the v2 blueprint."""
+
+    INCIDENT_RECEIVED = "INCIDENT_RECEIVED"
+    INCIDENT_NORMALIZED = "INCIDENT_NORMALIZED"
+    PLAN_CREATED = "PLAN_CREATED"
+    DATA_COLLECTED = "DATA_COLLECTED"
+    DATA_SANITIZED = "DATA_SANITIZED"
+    PROBLEM_USE_CASE_IDENTIFIED = "PROBLEM_USE_CASE_IDENTIFIED"
+    TROUBLESHOOTING_PACK_LOADED = "TROUBLESHOOTING_PACK_LOADED"
+    EVIDENCE_SUMMARIZED = "EVIDENCE_SUMMARIZED"
+    ANOMALIES_IDENTIFIED = "ANOMALIES_IDENTIFIED"
+    HYPOTHESES_GENERATED = "HYPOTHESES_GENERATED"
+    HYPOTHESES_RANKED = "HYPOTHESES_RANKED"
+    VALIDATION_PLANNED = "VALIDATION_PLANNED"
+    VALIDATION_EXECUTED = "VALIDATION_EXECUTED"
+    MEASUREMENT_COMPLETED = "MEASUREMENT_COMPLETED"
+    SCORE_UPDATED = "SCORE_UPDATED"
+    ROOT_CAUSE_ACCEPTED = "ROOT_CAUSE_ACCEPTED"
+    ROOT_CAUSE_REJECTED = "ROOT_CAUSE_REJECTED"
+    LOOP_REFINED = "LOOP_REFINED"
+    BULK_ANALYSIS_COMPLETED = "BULK_ANALYSIS_COMPLETED"
+    REPORT_GENERATED = "REPORT_GENERATED"
+    KNOWLEDGE_CAPTURED = "KNOWLEDGE_CAPTURED"
+    WAITING_FOR_HUMAN_APPROVAL = "WAITING_FOR_HUMAN_APPROVAL"
+    FAILED = "FAILED"
+
+
+class WorkflowContext(ModelBase):
+    """Minimal persisted workflow state."""
+
+    current_state: WorkflowState = WorkflowState.INCIDENT_RECEIVED
+    completed_states: List[WorkflowState] = Field(default_factory=list)

@@ -1,0 +1,24 @@
+direct_identifiers:
+  customer_name: redact
+  email: redact
+  phone: redact
+  account_id: tokenize
+  member_id: tokenize
+  reservation_id: tokenize
+  booking_id: tokenize
+  order_id: tokenize
+  transaction_id: tokenize
+infrastructure_identifiers:
+  hostname: tokenize
+  pod_name: tokenize
+  ip_address: generalize
+secrets:
+  access_token: redact
+  refresh_token: redact
+  api_key: redact
+  authorization: redact
+  cookie: redact
+forbidden_patterns:
+  - email
+  - phone
+  - token

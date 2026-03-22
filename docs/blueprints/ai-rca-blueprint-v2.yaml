@@ -1,0 +1,789 @@
+version: 1.1
+name: ai-rca-automation-blueprint
+purpose: >-
+Machine-usable implementation blueprint for an AI-agent-based root cause analysis
+workflow with strict data sanitization before any AI reasoning step, plus
+configurable troubleshooting packs and bulk recurring-error analysis.
+
+implementation:
+preferred_languages:
+- TypeScript
+- Python
+interfaces:
+- REST API
+- CLI
+configuration_formats:
+- YAML
+- JSON
+architecture_style: modular_orchestrated_workflow
+
+state_machine:
+initial_state: INCIDENT_RECEIVED
+terminal_states:
+- ROOT_CAUSE_ACCEPTED
+- FAILED
+- KNOWLEDGE_CAPTURED
+states:
+- INCIDENT_RECEIVED
+- INCIDENT_NORMALIZED
+- PLAN_CREATED
+- DATA_COLLECTED
+- DATA_SANITIZED
+- PROBLEM_USE_CASE_IDENTIFIED
+- TROUBLESHOOTING_PACK_LOADED
+- EVIDENCE_SUMMARIZED
+- ANOMALIES_IDENTIFIED
+- HYPOTHESES_GENERATED
+- HYPOTHESES_RANKED
+- VALIDATION_PLANNED
+- VALIDATION_EXECUTED
+- MEASUREMENT_COMPLETED
+- SCORE_UPDATED
+- ROOT_CAUSE_ACCEPTED
+- ROOT_CAUSE_REJECTED
+- LOOP_REFINED
+- BULK_ANALYSIS_COMPLETED
+- REPORT_GENERATED
+- KNOWLEDGE_CAPTURED
+- FAILED
+- WAITING_FOR_HUMAN_APPROVAL
+
+agent_roles:
+planner_agent:
+responsibilities:
+- normalize_incident
+- create_investigation_plan
+- identify_problem_use_case
+- choose_next_best_step
+analyst_agent:
+responsibilities:
+- summarize_sanitized_evidence
+- extract_anomalies
+- correlate_cross_source_signals
+- correlate_business_transactions
+hypothesis_agent:
+responsibilities:
+- generate_hypotheses
+- apply_troubleshooting_pack_hypothesis_mode
+- define_causal_chains
+- define_expected_observations
+- define_falsifiers
+validator_agent:
+responsibilities:
+- design_validation_plans
+- interpret_validation_results
+- interpret_bulk_clusters
+- recommend_accept_or_refine
+reporter_agent:
+responsibilities:
+- generate_rca_report
+- generate_bulk_summary_report
+- generate_executive_summary
+- capture_learning_artifact
+
+modules:
+workflow_orchestrator:
+class_name: WorkflowOrchestrator
+responsibilities:
+- state_machine_execution
+- retry_and_timeout_management
+- loop_control
+- checkpoint_and_resume
+connector_layer:
+responsibilities:
+- prometheus_connector
+- elasticsearch_connector
+- database_connector
+- llm_provider_connector
+- change_execution_connector_optional
+sanitization_engine:
+responsibilities:
+- field_classification
+- masking_policy_application
+- stable_tokenization
+- sql_literal_parameterization
+- sanitization_quality_check
+problem_use_case_registry:
+responsibilities:
+- register_problem_use_cases
+- load_troubleshooting_pack
+- score_pack_fit
+- support_pack_inheritance
+ai_reasoning_layer:
+responsibilities:
+- prompt_template_management
+- model_selection
+- schema_enforced_outputs
+- agent_role_routing
+scoring_engine:
+responsibilities:
+- calculate_root_cause_score
+- evaluate_acceptance_thresholds
+- rank_hypotheses
+bulk_analysis_engine:
+responsibilities:
+- ingest_repeated_error_occurrences
+- cluster_occurrences
+- evaluate_group_level_hypotheses
+- generate_aggregated_summaries
+report_generator:
+responsibilities:
+- build_final_rca_report
+- build_bulk_summary_report
+- build_learning_artifact
+audit_governance:
+responsibilities:
+- audit_log_capture
+- prompt_response_traceability
+- policy_decision_logging
+
+connectors:
+prometheus:
+required: true
+capabilities:
+- instant_query
+- range_query
+- label_filtering
+- baseline_comparison
+elasticsearch:
+required: true
+capabilities:
+- search
+- aggregation
+- field_grouping
+- time_window_comparison
+relational_database:
+required: true
+access_mode_default: read_only
+capabilities:
+- active_session_query
+- slow_query_query
+- lock_wait_query
+- execution_statistics_query
+- plan_regression_query
+- business_activity_query
+llm_provider:
+required: true
+capabilities:
+- structured_json_output
+- timeout_control
+- retry_control
+- model_routing
+change_execution:
+required: false
+capabilities:
+- feature_flag_toggle
+- canary_routing
+- traffic_reduction
+- rollback
+
+sanitization_policy:
+principle: no_raw_sensitive_data_to_external_llm
+stores:
+raw_evidence_store: required
+sanitized_evidence_store: required
+field_classes:
+direct_identifiers:
+- customer_name
+- email
+- phone
+- account_id
+- member_id
+business_keys:
+- reservation_id
+- booking_id
+- order_id
+- transaction_id
+- pnr_id
+infrastructure_identifiers:
+- hostname
+- pod_name
+- ip_address
+secrets:
+- access_token
+- refresh_token
+- api_key
+- authorization
+- cookie
+unstructured_sensitive:
+- sql_literal
+- free_text_identifier
+rules:
+customer_name: redact
+email: redact
+phone: redact
+account_id: tokenize
+member_id: tokenize
+reservation_id: tokenize
+booking_id: tokenize
+order_id: tokenize
+transaction_id: tokenize
+pnr_id: tokenize
+hostname: tokenize
+pod_name: tokenize
+ip_address: generalize
+access_token: redact
+refresh_token: redact
+api_key: redact
+authorization: redact
+cookie: redact
+sql_literal: parameterize
+free_text_identifier: tokenize
+requirements:
+- preserve_relational_meaning
+- stable_alias_mapping
+- fail_if_forbidden_data_remains
+
+problem_use_case_registry:
+selection_modes:
+- explicit_user_selection
+- incident_rule_match
+- best_fit_scoring
+hypothesis_modes:
+- seeded
+- constrained
+- replaced
+requirements:
+- loadable_via_configuration
+- loadable_via_plugin_registration
+- no_core_workflow_change_required
+- support_inheritance_or_composition
+
+schemas:
+incident_contract:
+required_fields:
+- incident_id
+- service_name
+- environment
+- symptom_type
+- primary_metric
+- suspected_time_window
+- affected_scope
+- baseline_window
+- dependencies
+- investigation_status
+problem_use_case:
+required_fields:
+- problem_type_id
+- name
+- category
+- trigger
+- entities
+- correlation_keys
+- relevant_data_sources
+- hypothesis_mode
+troubleshooting_pack:
+required_fields:
+- problem_type_id
+- initial_hypotheses
+- query_templates
+- validation_rules
+- acceptance_criteria
+evidence_record:
+required_fields:
+- source_type
+- timestamp
+- source_system
+- component
+- correlation_key
+- severity
+- payload
+anomaly:
+required_fields:
+- anomaly_id
+- description
+- affected_component
+- time_range
+- evidence_sources
+- severity
+- impact
+hypothesis:
+required_fields:
+- hypothesis_id
+- title
+- description
+- causal_chain
+- impacted_components
+- expected_observations
+- falsifiers
+- required_validations
+- initial_confidence
+validation_plan:
+required_fields:
+- hypothesis_id
+- observational_checks
+- required_queries
+- falsifier_checks
+- optional_interventions
+- success_criteria
+- rollback_criteria
+- expected_information_gain
+bulk_analysis_request:
+required_fields:
+- problem_type_id
+- occurrence_set
+- grouping_hints
+bulk_analysis_cluster:
+required_fields:
+- cluster_id
+- problem_type_id
+- occurrence_count
+- dominant_hypothesis
+- confidence
+- representative_examples
+root_cause_score:
+required_fields:
+- hypothesis_id
+- symptom_coverage
+- temporal_precedence
+- cross_source_agreement
+- falsifier_survival
+- validation_confirmation
+- residual_reduction
+- weighted_total
+- accepted
+rca_report:
+required_fields:
+- incident_summary
+- investigation_scope
+- evidence_timeline
+- accepted_root_cause
+- rejected_alternatives
+- validations_performed
+- measured_outcomes
+- mitigation_actions
+- preventive_actions
+- limitations
+
+workflow_steps:
+
+* id: step_01_incident_intake
+  state_in: INCIDENT_RECEIVED
+  state_out: INCIDENT_NORMALIZED
+  type: ai_reasoning
+  agent: planner_agent
+  input: incident_input
+  output: incident_contract
+  prompt_template: incident_normalization
+* id: step_02_plan_creation
+  state_in: INCIDENT_NORMALIZED
+  state_out: PLAN_CREATED
+  type: ai_reasoning
+  agent: planner_agent
+  input: incident_contract
+  output: investigation_plan
+  prompt_template: investigation_plan
+* id: step_03_collect_prometheus
+  state_in: PLAN_CREATED
+  state_out: DATA_COLLECTED
+  type: deterministic_tool
+  connector: prometheus
+  output: prometheus_evidence
+* id: step_04_collect_elasticsearch
+  state_in: PLAN_CREATED
+  state_out: DATA_COLLECTED
+  type: deterministic_tool
+  connector: elasticsearch
+  output: elasticsearch_evidence
+* id: step_05_collect_database
+  state_in: PLAN_CREATED
+  state_out: DATA_COLLECTED
+  type: deterministic_tool
+  connector: relational_database
+  output: database_evidence
+* id: step_06_sanitize_evidence
+  state_in: DATA_COLLECTED
+  state_out: DATA_SANITIZED
+  type: deterministic_tool
+  module: sanitization_engine
+  inputs:
+
+  * prometheus_evidence
+  * elasticsearch_evidence
+  * database_evidence
+    output: sanitized_evidence_pack
+* id: step_07_identify_problem_use_case
+  state_in: DATA_SANITIZED
+  state_out: PROBLEM_USE_CASE_IDENTIFIED
+  type: hybrid
+  module: problem_use_case_registry
+  agent: planner_agent
+  input:
+
+  * incident_contract
+  * sanitized_evidence_pack
+    output: selected_problem_use_case
+    prompt_template: problem_use_case_identification
+* id: step_08_load_troubleshooting_pack
+  state_in: PROBLEM_USE_CASE_IDENTIFIED
+  state_out: TROUBLESHOOTING_PACK_LOADED
+  type: deterministic_tool
+  module: problem_use_case_registry
+  input: selected_problem_use_case
+  output: troubleshooting_pack
+* id: step_09_summarize_evidence
+  state_in: TROUBLESHOOTING_PACK_LOADED
+  state_out: EVIDENCE_SUMMARIZED
+  type: ai_reasoning
+  agent: analyst_agent
+  input:
+
+  * sanitized_evidence_pack
+  * troubleshooting_pack
+    output: evidence_summary
+    prompt_template: evidence_summarization
+* id: step_10_extract_anomalies
+  state_in: EVIDENCE_SUMMARIZED
+  state_out: ANOMALIES_IDENTIFIED
+  type: ai_reasoning
+  agent: analyst_agent
+  input:
+
+  * evidence_summary
+  * troubleshooting_pack
+    output: ranked_anomalies
+    prompt_template: anomaly_extraction
+* id: step_11_generate_hypotheses
+  state_in: ANOMALIES_IDENTIFIED
+  state_out: HYPOTHESES_GENERATED
+  type: ai_reasoning
+  agent: hypothesis_agent
+  input:
+
+  * ranked_anomalies
+  * troubleshooting_pack
+    output: hypothesis_list
+    prompt_template: hypothesis_generation
+* id: step_12_rank_hypotheses
+  state_in: HYPOTHESES_GENERATED
+  state_out: HYPOTHESES_RANKED
+  type: hybrid
+  agents:
+
+  * hypothesis_agent
+  * validator_agent
+    input:
+  * hypothesis_list
+  * evidence_summary
+  * troubleshooting_pack
+    output: ranked_hypothesis_list
+    prompt_template: hypothesis_ranking
+* id: step_13_plan_validation
+  state_in: HYPOTHESES_RANKED
+  state_out: VALIDATION_PLANNED
+  type: ai_reasoning
+  agent: validator_agent
+  input:
+
+  * ranked_hypothesis_list
+  * evidence_summary
+  * troubleshooting_pack
+    output: validation_plan_list
+    prompt_template: validation_planning
+* id: step_14_execute_observational_validation
+  state_in: VALIDATION_PLANNED
+  state_out: VALIDATION_EXECUTED
+  type: deterministic_tool
+  module: workflow_orchestrator
+  output: validation_results
+* id: step_15_optional_intervention
+  state_in: VALIDATION_EXECUTED
+  state_out: MEASUREMENT_COMPLETED
+  type: deterministic_tool
+  connector: change_execution
+  conditional: policy_allows_intervention
+  output: intervention_and_measurement_results
+* id: step_16_interpret_results
+  state_in: MEASUREMENT_COMPLETED
+  state_out: SCORE_UPDATED
+  type: ai_reasoning
+  agent: validator_agent
+  input:
+
+  * validation_results
+  * intervention_and_measurement_results
+  * troubleshooting_pack
+    output: hypothesis_updates
+    prompt_template: result_interpretation
+* id: step_17_score_candidate
+  state_in: SCORE_UPDATED
+  state_out: SCORE_UPDATED
+  type: deterministic_tool
+  module: scoring_engine
+  input:
+
+  * hypothesis_updates
+  * troubleshooting_pack
+    output: root_cause_scorecard
+* id: step_18_accept_or_refine
+  state_in: SCORE_UPDATED
+  type: hybrid
+  outputs:
+  accepted_path: ROOT_CAUSE_ACCEPTED
+  rejected_path: LOOP_REFINED
+  decision:
+  accept_when: weighted_total_gte_threshold_and_pack_acceptance_met
+  else: refine_and_continue
+* id: step_19_bulk_analysis
+  state_in: ROOT_CAUSE_ACCEPTED
+  state_out: BULK_ANALYSIS_COMPLETED
+  type: conditional_hybrid
+  module: bulk_analysis_engine
+  conditional: troubleshooting_pack.bulk_analysis_enabled
+  input:
+
+  * selected_problem_use_case
+  * sanitized_evidence_pack
+  * hypothesis_updates
+    output: bulk_analysis_summary
+* id: step_20_generate_report
+  state_in: BULK_ANALYSIS_COMPLETED
+  state_out: REPORT_GENERATED
+  type: ai_reasoning
+  agent: reporter_agent
+  input:
+
+  * root_cause_scorecard
+  * evidence_summary
+  * validation_results
+  * bulk_analysis_summary
+    output: rca_report
+    prompt_template: final_report
+* id: step_21_capture_learning
+  state_in: REPORT_GENERATED
+  state_out: KNOWLEDGE_CAPTURED
+  type: ai_reasoning
+  agent: reporter_agent
+  input:
+
+  * rca_report
+  * troubleshooting_pack
+    output: learning_artifact
+    prompt_template: learning_capture
+
+prompt_templates:
+incident_normalization: |
+You are an RCA planner.
+Convert the incident input into a structured incident contract.
+Use only the provided input.
+Mark inferred fields explicitly.
+Output JSON matching the IncidentContract schema.
+investigation_plan: |
+You are an RCA planner.
+Given the incident contract, create an investigation plan using Prometheus,
+ElasticSearch, and relational database evidence.
+Prioritize high-value evidence first.
+Output JSON matching the InvestigationPlan schema.
+problem_use_case_identification: |
+Identify the best-fit problem use case for this incident.
+Consider the incident contract, sanitized evidence, and available troubleshooting packs.
+Output JSON matching the ProblemUseCase schema.
+evidence_summarization: |
+You are an RCA analyst.
+Summarize the sanitized evidence across metrics, logs, and database outputs.
+If a troubleshooting pack is provided, apply its business context, entities,
+and correlation rules.
+Identify timeline, anomalies, temporal ordering, blast radius, contradictions,
+and possible dependency relationships.
+Use only sanitized evidence.
+Output JSON matching the EvidenceSummary schema.
+anomaly_extraction: |
+Extract the top anomalies that require explanation.
+Group related symptoms and rank them by relevance to the main incident.
+If a troubleshooting pack is provided, prioritize domain-specific anomalies.
+Output JSON array matching the Anomaly schema.
+hypothesis_generation: |
+Generate hypotheses using the troubleshooting pack's hypothesis mode.
+For each hypothesis include causal chain, impacted components,
+expected observations, falsifiers, required validations,
+and initial confidence.
+Use only sanitized evidence.
+Output JSON array matching the Hypothesis schema.
+hypothesis_ranking: |
+Rank the hypotheses by explanatory power, likelihood,
+validation cost, operational risk, and troubleshooting-pack ranking hints.
+Explain the ordering.
+Output JSON array with ranking metadata.
+validation_planning: |
+For each high-priority hypothesis, create a validation plan.
+Include observational checks, queries to run, falsifier checks,
+optional interventions, success criteria, rollback criteria,
+and expected information gain.
+Respect troubleshooting-pack validation rules when provided.
+Output JSON array matching the ValidationPlan schema.
+result_interpretation: |
+Interpret the validation and measurement results.
+Determine whether each hypothesis was strengthened or weakened.
+Distinguish facts from inference.
+Apply troubleshooting-pack acceptance logic when provided.
+Output JSON with updated hypothesis confidence and explanation.
+final_report: |
+Write a final RCA report using sanitized evidence only.
+Include incident summary, evidence timeline, accepted root cause,
+rejected alternatives, validations performed, measured outcomes,
+mitigation actions, preventive actions, and limitations.
+If bulk analysis summary is present, include grouped root-cause clusters,
+frequencies, representative examples, and unresolved-case summary.
+Output JSON matching the RCAReport schema.
+learning_capture: |
+Convert the RCA report into a reusable learning artifact.
+Include trigger signals, key metrics, common falsifiers,
+effective validations, mitigation references,
+and troubleshooting-pack refinements.
+Output JSON matching the LearningArtifact schema.
+
+scoring:
+acceptance_thresholds:
+symptom_coverage_min: 0.80
+cross_source_agreement_min_sources: 2
+temporal_precedence_required: true
+falsifier_survival_min: 2
+validation_confirmation_min: 0.70
+residual_reduction_min: 0.50
+weighted_total_min: 0.80
+troubleshooting_pack_acceptance_required: true
+weights:
+symptom_coverage: 0.20
+temporal_precedence: 0.20
+cross_source_agreement: 0.20
+falsifier_survival: 0.15
+validation_confirmation: 0.20
+residual_reduction: 0.05
+
+policies:
+data_egress:
+raw_sensitive_data_to_external_llm: denied
+sanitized_data_to_external_llm: allowed_if_policy_allows
+interventions:
+default_mode: require_policy_check
+allowed_in_nonprod: true
+allowed_in_prod: conditional
+force_human_review_for_high_risk: true
+models:
+allow_external_models: true
+allow_private_models: true
+require_model_allowlist: true
+
+audit:
+log_events:
+- state_transition
+- connector_request
+- connector_response_summary
+- sanitization_action
+- problem_use_case_selection
+- troubleshooting_pack_load
+- prompt_submission
+- model_response
+- score_update
+- intervention_proposal
+- intervention_execution
+- bulk_analysis_cluster
+- final_decision
+metrics:
+- workflow_duration_seconds
+- connector_latency_seconds
+- ai_latency_seconds
+- ai_token_usage_total
+- sanitization_failures_total
+- selected_problem_use_case_total
+- accepted_root_causes_total
+- bulk_clusters_generated_total
+- human_override_total
+
+testing:
+unit_tests:
+- sanitization_rule_application
+- stable_token_consistency
+- evidence_normalization
+- score_calculation
+- threshold_evaluation
+- state_transition_rules
+- problem_use_case_selection
+- troubleshooting_pack_loading
+- bulk_clustering_logic
+integration_tests:
+- prometheus_connector_integration
+- elasticsearch_connector_integration
+- database_connector_integration
+- ai_schema_validation
+- audit_logging_flow
+- troubleshooting_pack_driven_hypothesis_flow
+simulation_tests:
+- known_latency_spike_incident
+- incomplete_evidence_incident
+- conflicting_evidence_incident
+- missing_data_source_incident
+- sanitization_leak_detection
+- assign_seat_failed_due_to_stale_hold
+- bulk_assign_seat_failed_cluster_analysis
+
+sample_artifacts:
+problem_use_case_example:
+problem_type_id: assign_seat_failed
+name: Assign Seat Failed During PNR Creation
+category: business_transaction_failure
+trigger:
+event_code: ASSIGN_SEAT_FAILED
+operation: create_pnr
+entities:
+- pnr_id
+- seat_no
+- car_no
+- train_no
+- travel_date
+- segment
+- related_pnr_id
+- transaction_id
+correlation_keys:
+- seat_no
+- car_no
+- train_no
+- travel_date
+- segment
+relevant_data_sources:
+- database
+- elasticsearch
+- prometheus
+hypothesis_mode: seeded
+troubleshooting_pack_example:
+problem_type_id: assign_seat_failed
+initial_hypotheses:
+- id: H1
+title: Previous cancel PNR failed and seat was not released
+- id: H2
+title: Previous modify PNR failed and stale seat hold remained
+- id: H3
+title: Reconciliation job failed to clear orphan seat hold
+- id: H4
+title: Partial transaction failure caused business state inconsistency
+validation_rules:
+- confirm seat is still associated with another PNR
+- confirm prior modify or cancel failed or partially failed
+- confirm no successful later release exists
+- confirm timeline precedence
+- confirm database and logs agree
+acceptance_criteria:
+- current failed assign-seat references a seat held by another PNR
+- a prior release-related operation on that holding PNR failed or partially failed
+- no subsequent successful release exists
+- at least two independent sources support the finding
+- timeline shows the prior failure occurred before the current failure
+bulk_analysis_summary_example:
+problem_type_id: assign_seat_failed
+clusters:
+- cluster_id: C1
+occurrence_count: 4820
+dominant_hypothesis: H1
+confidence: 0.91
+- cluster_id: C2
+occurrence_count: 3110
+dominant_hypothesis: H2
+confidence: 0.87
+- cluster_id: C3
+occurrence_count: 1420
+dominant_hypothesis: H3
+confidence: 0.79
+- cluster_id: C4
+occurrence_count: 650
+dominant_hypothesis: unresolved
+confidence: 0.35
